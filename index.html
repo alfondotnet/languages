@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14161f" />
+  <meta name="description" content="Audio-first French lessons: listen, answer out loud, remember." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Écoute — learn French by ear</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ============================== HOME -->
+    <section id="view-home" class="view">
+      <header class="top">
+        <div class="brand"><span class="logo">É</span> Écoute <span class="muted" id="course-flag"></span></div>
+        <div class="streak" id="streak" title="Day streak">🔥 <b>0</b></div>
+      </header>
+
+      <div class="stats">
+        <div><b id="stat-learned">0</b><span>phrases</span></div>
+        <div><b id="stat-lessons">0</b><span>lessons</span></div>
+        <div><b id="stat-minutes">0</b><span>minutes</span></div>
+      </div>
+
+      <button class="hero" id="btn-continue">
+        <span class="hero-label" id="continue-label">Start</span>
+        <span class="hero-title" id="continue-title">Lesson 1</span>
+        <span class="hero-sub" id="continue-sub"></span>
+        <span class="hero-bar"><i id="continue-bar"></i></span>
+        <span class="hero-play" aria-hidden="true">▶</span>
+      </button>
+
+      <button class="review-btn" id="btn-review">
+        <span>🔁 Review</span>
+        <span class="muted" id="review-sub">Nothing due yet</span>
+      </button>
+
+      <h2 class="section-title">Lessons</h2>
+      <ol class="lessons" id="lesson-list"></ol>
+
+      <p class="hint">Use headphones, say every answer <b>out loud</b>, and do one lesson a day. Repeat a lesson if it felt hard — that’s part of the method.</p>
+    </section>
+
+    <!-- ============================== PLAYER -->
+    <section id="view-player" class="view player" hidden>
+      <header class="top">
+        <button class="icon-btn" id="btn-exit" aria-label="Back to lessons">←</button>
+        <div class="player-title" id="player-title">Lesson</div>
+        <button class="icon-btn" id="btn-text" aria-label="Change text display">Aa</button>
+      </header>
+      <div class="progress"><i id="player-progress"></i></div>
+
+      <div class="stage">
+        <div class="card" id="card">
+          <div class="card-label" id="card-label"></div>
+          <div class="card-en" id="card-en"></div>
+          <div class="card-fr" id="card-fr"></div>
+          <div class="card-piece" id="card-piece"></div>
+          <div class="card-note" id="card-note"></div>
+          <div class="speaking" id="speaking" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="cue" id="cue">
+          <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" /><circle class="ring-fg" id="ring-fg" cx="22" cy="22" r="19" /></svg>
+          <span id="cue-text"></span>
+        </div>
+        <div class="mic-result" id="mic-result"></div>
+
+        <div class="grade" id="grade" hidden>
+          <button class="g-miss" id="btn-miss">✗ Missed it</button>
+          <button class="g-ok" id="btn-ok">✓ Got it</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ctl" id="btn-replay" aria-label="Replay">↺<small>Replay</small></button>
+        <button class="ctl ctl-main" id="btn-play" aria-label="Pause">❚❚</button>
+        <button class="ctl" id="btn-skip" aria-label="Skip">⏭<small>Skip</small></button>
+      </div>
+    </section>
+
+    <!-- ============================== SUMMARY -->
+    <section id="view-summary" class="view" hidden>
+      <div class="summary">
+        <div class="big-emoji">🎉</div>
+        <h1 id="sum-title">Lesson complete</h1>
+        <div class="stats">
+          <div><b id="sum-new">0</b><span>new</span></div>
+          <div><b id="sum-acc">0%</b><span>recall</span></div>
+          <div><b id="sum-min">0</b><span>minutes</span></div>
+        </div>
+        <p class="muted" id="sum-msg"></p>
+        <button class="primary" id="btn-sum-next">Next lesson</button>
+        <button class="secondary" id="btn-sum-home">Back to lessons</button>
+      </div>
+    </section>
+
+    <!-- ============================== PHRASEBOOK -->
+    <section id="view-phrases" class="view" hidden>
+      <header class="top">
+        <div class="brand">Phrasebook</div>
+      </header>
+      <input class="search" id="phrase-search" type="search" placeholder="Search English or French…" />
+      <div id="phrase-list"></div>
+    </section>
+
+    <!-- ============================== SETTINGS -->
+    <section id="view-settings" class="view" hidden>
+      <header class="top">
+        <div class="brand">Settings</div>
+      </header>
+
+      <form id="settings-form" onsubmit="return false">
+        <fieldset>
+          <legend>Voices</legend>
+          <label class="row">Voice engine
+            <select name="engine">
+              <option value="browser">Browser voices (free)</option>
+              <option value="elevenlabs">ElevenLabs</option>
+            </select>
+          </label>
+
+          <div data-engine="browser">
+            <label class="row">English narrator <select name="browserVoiceN" data-voices="en"></select></label>
+            <label class="row">French voice 1 <select name="browserVoiceF1" data-voices="fr"></select></label>
+            <label class="row">French voice 2 <select name="browserVoiceF2" data-voices="fr"></select></label>
+            <p class="small muted">Tip: on iPhone/Mac, download “Enhanced” or “Premium” French voices in system settings for much better audio.</p>
+          </div>
+
+          <div data-engine="elevenlabs">
+            <label class="row">API key <input name="elKey" type="password" autocomplete="off" placeholder="stored only in this browser" /></label>
+            <label class="row">API base URL <input name="elBaseUrl" type="url" /></label>
+            <label class="row">Model
+              <select name="elModel">
+                <option value="eleven_multilingual_v2">Multilingual v2 (best quality)</option>
+                <option value="eleven_turbo_v2_5">Turbo v2.5 (cheaper)</option>
+                <option value="eleven_flash_v2_5">Flash v2.5 (cheapest)</option>
+              </select>
+            </label>
+            <label class="row">Use ElevenLabs for
+              <select name="elScope">
+                <option value="target">French only (saves credits)</option>
+                <option value="all">French + English narrator</option>
+              </select>
+            </label>
+            <label class="row">Narrator voice <select name="elVoiceN" data-el-voices></select></label>
+            <label class="row">French voice 1 <select name="elVoiceF1" data-el-voices></select></label>
+            <label class="row">French voice 2 <select name="elVoiceF2" data-el-voices></select></label>
+            <div class="btn-row">
+              <button type="button" class="secondary" id="btn-el-voices">Load my voices</button>
+              <button type="button" class="secondary" id="btn-el-clear">Clear audio cache</button>
+            </div>
+            <label class="row">Pre-download a lesson
+              <select id="pregen-lesson"></select>
+            </label>
+            <div class="btn-row">
+              <button type="button" class="secondary" id="btn-pregen">Download audio</button>
+              <span class="small muted" id="pregen-status"></span>
+            </div>
+            <p class="small muted">Audio is generated once and cached in this browser, so replays are free and work offline. Your key never leaves this device except to call ElevenLabs. To avoid putting a key in the browser at all, point the base URL at your own proxy (see README).</p>
+          </div>
+
+          <label class="row">Teaching voice
+            <select name="teachVoice">
+              <option value="1">French voice 1</option>
+              <option value="2">French voice 2</option>
+            </select>
+          </label>
+          <div class="btn-row">
+            <button type="button" class="secondary" id="btn-test-voice">▶ Test voices</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Learning</legend>
+          <label class="row">French speed <span class="val" data-for="rateF"></span>
+            <input name="rateF" type="range" min="0.6" max="1.2" step="0.05" />
+          </label>
+          <label class="row">Narrator speed <span class="val" data-for="rateN"></span>
+            <input name="rateN" type="range" min="0.7" max="1.4" step="0.05" />
+          </label>
+          <label class="row">Thinking time <span class="val" data-for="thinkTime"></span>
+            <input name="thinkTime" type="range" min="0.5" max="2.5" step="0.1" />
+          </label>
+          <label class="row">On-screen text
+            <select name="textMode">
+              <option value="reveal">Show French after I answer</option>
+              <option value="full">Always show text</option>
+              <option value="audio">Audio only (no text)</option>
+            </select>
+          </label>
+          <label class="row check">
+            <input name="micCheck" type="checkbox" />
+            <span>Check my answers with the microphone <small class="muted" id="mic-support"></small></span>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your progress</legend>
+          <p class="small muted">Progress is saved automatically in this browser. Export a backup to move it to another device.</p>
+          <div class="btn-row">
+            <button type="button" class="secondary" id="btn-export">Export backup</button>
+            <label class="secondary file-btn">Import backup<input type="file" id="file-import" accept="application/json,.json" hidden /></label>
+            <button type="button" class="danger" id="btn-reset">Reset progress</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- ============================== NAV -->
+    <nav class="tabs" id="tabs">
+      <button data-view="home" class="active"><span>🎧</span>Lessons</button>
+      <button data-view="phrases"><span>📖</span>Phrases</button>
+      <button data-view="settings"><span>⚙️</span>Settings</button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
